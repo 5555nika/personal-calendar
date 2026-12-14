@@ -1,6 +1,5 @@
 # Мой день — Личный календарь и новости
 
- # How to Run
 🚀  [Посмотреть проект вживую (Live Demo)](https://5555nika.github.io/personal-calendar/) 
 
 
