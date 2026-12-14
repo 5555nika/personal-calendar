@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light" data-bg="clean">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Мой день — Личный календарь и новости</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Шапка -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">✦</span>
+        <div>
+          <h1 class="brand-title">Мой день</h1>
+          <p class="brand-subtitle">Личный календарь, привычки, развлечения и умная лента новостей</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="bg-picker" role="group" aria-label="Выбор фона">
+          <span class="control-label">Фон:</span>
+          <button type="button" class="bg-dot active" data-bg-btn="clean" title="Чистый фон"></button>
+          <button type="button" class="bg-dot" data-bg-btn="aurora" title="Мягкий рассвет"></button>
+          <button type="button" class="bg-dot" data-bg-btn="ocean" title="Спокойный океан"></button>
+        </div>
+
+        <button type="button" id="themeToggleBtn" class="btn btn-ghost" aria-label="Переключить тему">
+          <span id="themeIcon">🌙</span>
+          <span id="themeText">Тёмная тема</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Область уведомлений (тосты) -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <!-- Основная плиточная сетка -->
+    <main class="bento-grid">
+      <!-- ПЛИТКА 1: ПРОФИЛЬ -->
+      <section class="tile tile-profile" aria-labelledby="profileHeading">
+        <div class="tile-header">
+          <div class="tile-title-wrap">
+            <span class="tile-badge badge-profile">👤 Профиль</span>
+            <h2 id="profileHeading">О себе и интересы</h2>
+          </div>
+        </div>
+
+        <form id="profileForm" class="profile-form" novalidate>
+          <div class="form-row">
+            <div class="field">
+              <label for="userName">Имя (необязательно)</label>
+              <input type="text" id="userName" maxlength="40" placeholder="Например, Ниара" />
+            </div>
+            <div class="field">
+              <label for="birthDate">Дата рождения <span class="required">*</span></label>
+              <input type="date" id="birthDate" required />
+              <small id="birthDateError" class="field-error" role="alert"></small>
+            </div>
+          </div>
+
+          <div id="profileSummary" class="profile-summary hidden">
+            <div class="summary-pill">
+              <span class="summary-label">Возраст</span>
+              <strong id="userAge">—</strong>
+            </div>
+            <div class="summary-pill">
+              <span class="summary-label">Знак зодиака</span>
+              <strong id="userZodiac">—</strong>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-header-inline">
+              <label>Ваши интересы (влияют на подбор новостей)</label>
+              <span id="interestsCount" class="muted-hint">Выбрано: 0</span>
+            </div>
+            <div id="interestsGrid" class="chips-grid" role="group" aria-label="Интересы пользователя"></div>
+          </div>
+
+          <div class="profile-actions">
+            <button type="submit" class="btn btn-primary">Сохранить профиль</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ПЛИТКА 2: КАЛЕНДАРЬ И ПРИВЫЧКИ -->
+      <section class="tile tile-calendar" aria-labelledby="calendarHeading">
+        <div class="tile-header">
+          <div class="tile-title-wrap">
+            <span class="tile-badge badge-calendar">📅 Календарь</span>
+            <h2 id="calendarHeading">Календарь и привычки</h2>
+          </div>
+          <button type="button" id="todayBtn" class="btn btn-sm btn-ghost">Сегодня</button>
+        </div>
+
+        <div class="calendar-habits-layout">
+          <!-- Календарь -->
+          <div class="calendar-box">
+            <div class="calendar-nav">
+              <button type="button" id="prevMonthBtn" class="icon-btn" aria-label="Предыдущий месяц">‹</button>
+              <strong id="calendarMonthLabel" class="calendar-month-label">Месяц</strong>
+              <button type="button" id="nextMonthBtn" class="icon-btn" aria-label="Следующий месяц">›</button>
+            </div>
+            <div class="calendar-weekdays">
+              <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+            </div>
+            <div id="calendarDays" class="calendar-days" role="grid" aria-label="Дни месяца"></div>
+          </div>
+
+          <!-- Привычки выбранного дня -->
+          <div class="habits-box">
+            <div class="habits-day-header">
+              <div>
+                <span class="muted-hint">Выбранный день:</span>
+                <h3 id="selectedDateLabel">—</h3>
+              </div>
+              <span id="habitsProgressBadge" class="progress-pill">0 / 0</span>
+            </div>
+
+            <form id="habitForm" class="habit-form">
+              <input type="text" id="habitInput" maxlength="50" placeholder="Новая привычка (напр. Вода 2л)" aria-label="Название привычки" />
+              <button type="submit" class="btn btn-primary btn-sm">Добавить</button>
+            </form>
+
+            <ul id="habitsList" class="habits-list"></ul>
+
+            <div class="habits-history">
+              <span class="muted-hint">История активности (последние 7 дней):</span>
+              <div id="habitsHistoryStrip" class="history-strip"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ПЛИТКА 3: РАЗВЛЕЧЕНИЯ -->
+      <section class="tile tile-fun" aria-labelledby="funHeading">
+        <div class="tile-header">
+          <div class="tile-title-wrap">
+            <span class="tile-badge badge-fun">✨ Развлечения</span>
+            <h2 id="funHeading">Гороскоп, Таро и кубик</h2>
+          </div>
+          <span class="disclaimer-tag" title="Гороскоп, установка, Таро и кубик созданы для развлечения">Игровой блок</span>
+        </div>
+
+        <p class="fun-disclaimer">
+          Развлекательный раздел: гороскоп, установка дня, карта Таро и кубик носят исключительно игровой характер.
+        </p>
+
+        <div class="fun-cards">
+          <!-- Установка и гороскоп -->
+          <div class="subcard">
+            <div class="subcard-head">
+              <h3>🌟 Установка и гороскоп</h3>
+              <span id="funDateTag" class="mini-tag">—</span>
+            </div>
+            <div id="horoscopeContent" class="horoscope-content">
+              <p class="empty-state">Укажите дату рождения в профиле, чтобы открыть гороскоп для вашего знака зодиака.</p>
+            </div>
+          </div>
+
+          <!-- Карта Таро и Кубик -->
+          <div class="fun-interactive-row">
+            <div class="subcard">
+              <div class="subcard-head">
+                <h3>🃏 Карта Таро</h3>
+              </div>
+              <p class="rule-hint">Правило: 1 карта на выбранный день. Можно обновить кнопкой ниже.</p>
+              <div id="tarotResult" class="tarot-result">
+                <p class="empty-state">Нажмите кнопку, чтобы вытянуть карту на этот день.</p>
+              </div>
+              <button type="button" id="drawTarotBtn" class="btn btn-secondary btn-sm full-width">Вытянуть карту</button>
+            </div>
+
+            <div class="subcard">
+              <div class="subcard-head">
+                <h3>🎲 Виртуальный кубик</h3>
+              </div>
+              <p class="rule-hint">Правило: бросок сохраняется за выбранным днём; можно перебросить.</p>
+              <div id="diceResult" class="dice-result">
+                <span class="dice-placeholder">?</span>
+                <p class="empty-state">Нажмите, чтобы бросить кубик (1–6).</p>
+              </div>
+              <button type="button" id="rollDiceBtn" class="btn btn-secondary btn-sm full-width">Бросить кубик</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ПЛИТКА 4: НОВОСТИ И АДАПТАЦИЯ -->
+      <section class="tile tile-news" aria-labelledby="newsHeading">
+        <div class="tile-header">
+          <div class="tile-title-wrap">
+            <span class="tile-badge badge-news">📰 Новости</span>
+            <h2 id="newsHeading">Персональная подборка новостей</h2>
+          </div>
+          <div class="news-header-actions">
+            <button type="button" id="refreshNewsBtn" class="btn btn-sm btn-ghost">↻ Обновить</button>
+          </div>
+        </div>
+
+        <!-- Панель прозрачности адаптации -->
+        <div class="adaptation-panel">
+          <div class="adaptation-top">
+            <div>
+              <strong>Как система подбирает и адаптирует ленту</strong>
+              <p class="muted-hint">
+                Интересы профиля дают +3 балла, отметка «Интересно» добавляет +2, «Не интересно» убавляет -2.
+              </p>
+            </div>
+            <button type="button" id="resetAdaptationBtn" class="btn btn-sm btn-danger-outline">Сбросить адаптацию</button>
+          </div>
+
+          <div id="adaptationWeights" class="adaptation-weights"></div>
+          <div id="adaptationLog" class="adaptation-log muted-hint"></div>
+        </div>
+
+        <!-- Статус источника новостей -->
+        <div id="newsStatusBar" class="news-status-bar hidden"></div>
+
+        <!-- Список новостей -->
+        <div id="newsList" class="news-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
